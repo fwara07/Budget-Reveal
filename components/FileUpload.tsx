@@ -278,21 +278,21 @@ const FileUpload: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto text-center p-4">
+    <div className="w-full max-w-2xl mx-auto text-center p-4 text-slate-800 dark:text-slate-100">
       {extractions.some((transaction) => transaction.regularityType == null) &&
         uploading && <NoticedCategories />}
-      <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-2">
+      <h1 className="text-4xl md:text-5xl font-bold text-slate-800 dark:text-slate-100 mb-2">
         Understand Your Spending.
       </h1>
-      <h2 className="text-xl md:text-2xl text-emerald-600 mb-8">
+      <h2 className="text-xl md:text-2xl text-emerald-600 dark:text-emerald-400 mb-8">
         Let AI find where you can save money.
       </h2>
       <div
         className={`relative w-full h-64 border-2 border-dashed rounded-xl flex flex-col justify-center 
             items-center cursor-pointer transition-colors duration-300 ${
               isDragging
-                ? "border-emerald-500 bg-emerald-50"
-                : "border-slate-300 bg-white hover:border-emerald-400"
+                ? "border-emerald-500 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-900/30"
+                : "border-slate-300 bg-white hover:border-emerald-400 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-emerald-400"
             }`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -309,16 +309,16 @@ const FileUpload: React.FC = () => {
           accept={ACCEPTABLE_STATEMENT_FILES}
           multiple
         />
-        <UploadIcon className="w-16 h-16 text-slate-400 mb-4" />
-        <p className="text-slate-600 font-semibold">
+        <UploadIcon className="w-16 h-16 text-slate-400 dark:text-slate-500 mb-4" />
+        <p className="text-slate-600 dark:text-slate-200 font-semibold">
           Drag & drop your bank statement(s) here
         </p>
-        <p className="text-slate-500">or click to browse</p>
-        <p className="text-xs text-slate-400 mt-4">
+        <p className="text-slate-500 dark:text-slate-300">or click to browse</p>
+        <p className="text-xs text-slate-400 dark:text-slate-400 mt-4">
           (Supports PDF, PNG, JPG, CSV, TXT)
         </p>
       </div>
-      <div className="mt-6 text-sm text-slate-500">
+      <div className="mt-6 text-sm text-slate-500 dark:text-slate-300">
         <p>
           🔒 Your data is processed securely and is never stored on our servers.
         </p>

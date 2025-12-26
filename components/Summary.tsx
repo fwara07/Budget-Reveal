@@ -242,7 +242,7 @@ const Summary: React.FC<{
   const totalSpending =
     validatedReport?.spendingBreakdown?.cut +
     validatedReport?.spendingBreakdown?.treat +
-    validatedReport?.spendingBreakdown?.cut;
+    validatedReport?.spendingBreakdown?.keep;
 
   // spending breakdown data for pie chart
   const spendingBreakdownData = [
@@ -325,22 +325,24 @@ const Summary: React.FC<{
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-4 md:p-6 space-y-8 animate-fade-in">
+    <div className="w-full max-w-6xl mx-auto p-4 md:p-6 space-y-8 animate-fade-in text-slate-800 dark:text-slate-100">
       <div className="text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-800">
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-800 dark:text-slate-100">
           Your Financial Summary
         </h1>
-        <p className="text-lg text-slate-500 mt-2">
+        <p className="text-lg text-slate-500 dark:text-slate-400 mt-2">
           Based on {validatedAnalysisPeriod} of your transactions.
         </p>
       </div>
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 py-2">
-        <div className="flex items-center bg-slate-200 rounded-full p-1">
+        <div className="flex items-center bg-slate-200 dark:bg-slate-700 rounded-full p-1">
           <button
             onClick={() => setSavingsMode("normal")}
             className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
-              savingsMode === "normal" ? "bg-white shadow" : "text-slate-600"
+              savingsMode === "normal"
+                ? "bg-white dark:bg-slate-800 shadow"
+                : "text-slate-600 dark:text-slate-400"
             }`}
           >
             Normal
@@ -349,8 +351,8 @@ const Summary: React.FC<{
             onClick={() => setSavingsMode("aggressive")}
             className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-colors ${
               savingsMode === "aggressive"
-                ? "bg-white shadow"
-                : "text-slate-600"
+                ? "bg-white dark:bg-slate-800 shadow"
+                : "text-slate-600 dark:text-slate-400"
             }`}
           >
             Aggressive
@@ -362,51 +364,58 @@ const Summary: React.FC<{
         </div>
       </div>
 
-      <div ref={reportRef} className="space-y-8 bg-slate-50 p-4">
+      <div
+        ref={reportRef}
+        className="space-y-8 bg-slate-50 dark:bg-slate-950 p-4"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <p className="text-slate-500 text-sm font-medium">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
               TOTAL MONTHLY SPENDING
             </p>
-            <p className="text-4xl font-extrabold text-slate-800">
+            <p className="text-4xl font-extrabold text-slate-800 dark:text-slate-100">
               ${totalSpending.toFixed(2)}
             </p>
           </div>
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <p className="text-slate-500 text-sm font-medium">TREAT SPENDING</p>
-            <p className="text-4xl font-extrabold text-amber-600">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
+              TREAT SPENDING
+            </p>
+            <p className="text-4xl font-extrabold text-amber-600 dark:text-amber-400">
               ${validatedReport.spendingBreakdown.treat.toFixed(2)}
             </p>
           </div>
-          <div className="bg-emerald-50 border-emerald-200 border p-6 rounded-2xl">
-            <p className="text-emerald-800 text-sm font-medium">
+          <div className="bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 border p-6 rounded-2xl">
+            <p className="text-emerald-800 dark:text-emerald-300 text-sm font-medium">
               RECOMMENDED BUDGET
             </p>
-            <p className="text-4xl font-extrabold text-emerald-600">
+            <p className="text-4xl font-extrabold text-emerald-600 dark:text-emerald-400">
               {previewTotalBudget !== null
                 ? `$${previewTotalBudget.toFixed(2)}`
                 : `$${totalBudget.toFixed(2)}`}
             </p>
-            <p className="text-emerald-500 text-xs transition-opacity">
+            <p className="text-emerald-500 dark:text-emerald-400 text-xs transition-opacity">
               {previewTotalBudget !== null ? "Preview" : "/month"}
             </p>
           </div>
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <div className="flex items-center justify-center gap-2 text-slate-500 text-sm font-medium">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+            <div className="flex items-center justify-center gap-2 text-slate-500 dark:text-slate-400 text-sm font-medium">
               <ArrowTrendingUpIcon className="w-5 h-5" />
               <span>POTENTIAL SAVINGS</span>
             </div>
-            <p className="text-4xl font-extrabold text-emerald-600">
+            <p className="text-4xl font-extrabold text-emerald-600 dark:text-emerald-400">
               ${validatedReport.potentialSavings[savingsMode].toFixed(2)}
             </p>
-            <p className="text-slate-400 text-xs">
+            <p className="text-slate-400 dark:text-slate-500 text-xs">
               You could save this much each month
             </p>
           </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <h3 className="text-xl font-bold mb-2">Expense Breakdown</h3>
+          <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+            <h3 className="text-xl font-bold dark:text-slate-100 mb-2">
+              Expense Breakdown
+            </h3>
             <ResponsiveContainer width="100%" height={280}>
               <PieChart>
                 <Pie
@@ -442,7 +451,7 @@ const Summary: React.FC<{
                         fill="white"
                         textAnchor="middle"
                         dominantBaseline="central"
-                        className="font-bold text-lg"
+                        className="font-bold text-lg dark:fill-slate-100"
                       >
                         {`${((percent || 0) * 100).toFixed(0)}%`}
                       </text>
@@ -463,19 +472,19 @@ const Summary: React.FC<{
                 />
               </PieChart>
             </ResponsiveContainer>
-            <p className="text-center text-sm text-slate-500 mt-2">
+            <p className="text-center text-sm text-slate-500 dark:text-slate-400 mt-2">
               Your spending split by category type.
             </p>
           </div>
-          <div className="lg:col-span-3 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <h3 className="text-2xl font-bold flex items-center gap-2 mb-4">
+          <div className="lg:col-span-3 bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+            <h3 className="text-2xl font-bold dark:text-slate-100 flex items-center gap-2 mb-4">
               <SparklesIcon className="w-6 h-6 text-emerald-500" /> Biggest
               Budget Opportunities
             </h3>
             <div className="space-y-4">
               {validatedReport.biggestLeaks.map((group) => (
                 <div key={group.type}>
-                  <h4 className="font-bold text-lg mb-2 flex items-center gap-2">
+                  <h4 className="font-bold text-lg dark:text-slate-200 mb-2 flex items-center gap-2">
                     <span
                       className={
                         typeDisplayMap[
@@ -496,9 +505,12 @@ const Summary: React.FC<{
                     </span>
                     {group.type} Spending
                   </h4>
-                  <ul className="space-y-2 text-slate-700 pl-7">
+                  <ul className="space-y-2 text-slate-700 dark:text-slate-300 pl-7">
                     {group.leaks.map((leak, index) => (
-                      <li key={index} className="p-3 bg-slate-50 rounded-lg">
+                      <li
+                        key={index}
+                        className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg"
+                      >
                         {leak}
                       </li>
                     ))}
@@ -510,8 +522,10 @@ const Summary: React.FC<{
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-            <h3 className="text-xl font-bold mb-4">Top Spending Categories</h3>
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+            <h3 className="text-xl font-bold dark:text-slate-100 mb-4">
+              Top Spending Categories
+            </h3>
             <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2">
               {spendingByCategoryData.map((category) => (
                 <div key={category.name}>
@@ -538,12 +552,12 @@ const Summary: React.FC<{
                           ].text
                         }
                       </span>
-                      <span className="text-slate-600 font-semibold">
+                      <span className="text-slate-600 dark:text-slate-300 font-semibold">
                         ${category.value.toFixed(2)}
                       </span>
                     </div>
                   </div>
-                  <div className="w-full bg-slate-200 rounded-full h-2.5">
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5">
                     <div
                       className="bg-emerald-500 h-2.5 rounded-full"
                       style={{
@@ -556,10 +570,12 @@ const Summary: React.FC<{
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col">
             <div className="flex justify-between max-md:flex-col max-md:flex-col-reverse max-md:gap-2 items-start mb-4">
               <div>
-                <h3 className="text-xl font-bold">Detailed Expenses</h3>
+                <h3 className="text-xl font-bold dark:text-slate-100">
+                  Detailed Expenses
+                </h3>
                 <div className="flex items-center gap-2 mt-2">
                   <FilterButton
                     setFilterType={setFilterType}
@@ -587,11 +603,13 @@ const Summary: React.FC<{
                   />
                 </div>
               </div>
-              <div className="flex items-center bg-slate-100 rounded-full p-1">
+              <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-full p-1">
                 <button
                   onClick={() => setDetailedView("transaction")}
                   className={`px-3 py-1 rounded-full text-sm font-semibold transition-colors ${
-                    detailedView === "transaction" ? "bg-white shadow-sm" : ""
+                    detailedView === "transaction"
+                      ? "bg-white dark:bg-slate-700 shadow-sm"
+                      : ""
                   }`}
                 >
                   Transactions
@@ -599,7 +617,9 @@ const Summary: React.FC<{
                 <button
                   onClick={() => setDetailedView("category")}
                   className={`px-3 py-1 rounded-full text-sm font-semibold transition-colors ${
-                    detailedView === "category" ? "bg-white shadow-sm" : ""
+                    detailedView === "category"
+                      ? "bg-white dark:bg-slate-700 shadow-sm"
+                      : ""
                   }`}
                 >
                   Categories
@@ -612,7 +632,7 @@ const Summary: React.FC<{
                   {filteredTransactions.map((tx) => (
                     <li
                       key={tx.id}
-                      className="flex justify-between items-center p-3 bg-slate-50 rounded-lg"
+                      className="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg"
                     >
                       <div className="flex items-center gap-3">
                         <span
@@ -626,11 +646,15 @@ const Summary: React.FC<{
                           )}
                         </span>
                         <div>
-                          <p className="font-semibold">{tx.merchant}</p>
-                          <p className="text-sm text-slate-500">{tx.date}</p>
+                          <p className="font-semibold dark:text-slate-100">
+                            {tx.merchant}
+                          </p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">
+                            {tx.date}
+                          </p>
                         </div>
                       </div>
-                      <p className="font-bold text-slate-700">
+                      <p className="font-bold text-slate-700 dark:text-slate-100">
                         ${tx.amount.toFixed(2)}
                       </p>
                     </li>
@@ -650,7 +674,10 @@ const Summary: React.FC<{
                         typeDisplayMap[data.dominantType as RegularityType]
                           ?.icon;
                       return (
-                        <li key={name} className="p-3 bg-slate-50 rounded-lg">
+                        <li
+                          key={name}
+                          className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg"
+                        >
                           <div className="flex justify-between items-center">
                             <div className="flex items-center gap-3">
                               <span
@@ -665,13 +692,15 @@ const Summary: React.FC<{
                               >
                                 {TypeIcon && <TypeIcon className="w-5 h-5" />}
                               </span>
-                              <p className="font-semibold">{name}</p>
+                              <p className="font-semibold dark:text-slate-100">
+                                {name}
+                              </p>
                             </div>
-                            <p className="font-bold text-slate-700">
+                            <p className="font-bold text-slate-700 dark:text-slate-100">
                               ${data.total.toFixed(2)}
                             </p>
                           </div>
-                          <p className="text-sm text-slate-500 ml-8">
+                          <p className="text-sm text-slate-500 dark:text-slate-400 ml-8">
                             {data.count} transactions · mostly{" "}
                             {data.dominantType}s
                           </p>
@@ -685,7 +714,7 @@ const Summary: React.FC<{
                           !isDetailedCategoriesExpanded
                         )
                       }
-                      className="text-sm font-semibold text-emerald-600 hover:text-emerald-700 mt-2"
+                      className="text-sm font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 mt-2"
                     >
                       {isDetailedCategoriesExpanded
                         ? "Show less"
@@ -699,8 +728,10 @@ const Summary: React.FC<{
             </div>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
-          <h3 className="text-xl font-bold mb-4">Your Monthly Budget Plan</h3>
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col">
+          <h3 className="text-xl font-bold dark:text-slate-100 mb-4">
+            Your Monthly Budget Plan
+          </h3>
           <div className="flex-grow max-h-[500px] overflow-y-auto pr-2 space-y-6">
             {visibleBudgetItems.map(([name, { value, explanation }]) => {
               const isEditing = editingBudget?.category === name;
@@ -714,7 +745,9 @@ const Summary: React.FC<{
               return (
                 <div key={name}>
                   <div className="flex justify-between items-center">
-                    <span className="font-semibold">{name}</span>
+                    <span className="font-semibold dark:text-slate-100">
+                      {name}
+                    </span>
                     <div className="flex items-center gap-2">
                       {isEditing ? (
                         <input
@@ -730,11 +763,11 @@ const Summary: React.FC<{
                             e.key === "Enter" && handleSetBudget(name)
                           }
                           onBlur={() => handleSetBudget(name)}
-                          className="w-24 text-right p-1 border rounded-md"
+                          className="w-24 text-right p-1 border rounded-md dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100"
                           autoFocus
                         />
                       ) : (
-                        <span className="text-sm font-semibold text-slate-800">
+                        <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                           ${value.toFixed(2)}
                         </span>
                       )}
@@ -747,7 +780,7 @@ const Summary: React.FC<{
                                 value: value || 0,
                               })
                         }
-                        className="text-slate-400 hover:text-slate-800"
+                        className="text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-300"
                       >
                         {isEditing ? (
                           <CheckIcon className="w-5 h-5 text-emerald-600" />
@@ -761,7 +794,7 @@ const Summary: React.FC<{
                             expandedExplanation === name ? null : name
                           )
                         }
-                        className={`text-slate-400 hover:text-slate-800 ${
+                        className={`text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 ${
                           isAbove ? "text-amber-500" : ""
                         }`}
                       >
@@ -769,14 +802,14 @@ const Summary: React.FC<{
                       </button>
                       <button
                         onClick={() => handleDeleteCategory(name)}
-                        className="text-slate-400 hover:text-red-500"
+                        className="text-slate-400 hover:text-red-500 dark:text-slate-500 dark:hover:text-red-400"
                       >
                         <TrashIcon className="w-5 h-5" />
                       </button>
                     </div>
                   </div>
                   {value > 0 && (
-                    <div className="w-full bg-slate-200 rounded-full h-2 mt-1">
+                    <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 mt-1">
                       <div
                         className={`${
                           isAbove ? "bg-amber-500" : "bg-emerald-500"
@@ -785,21 +818,23 @@ const Summary: React.FC<{
                       ></div>
                     </div>
                   )}
-                  <div className="text-xs text-slate-500 mt-1 flex justify-between">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex justify-between">
                     <span>
                       ${spent.toFixed(2)} spent | ${value.toFixed(2)}{" "}
                       recommended
                     </span>
                     <span
                       className={`font-bold ${
-                        isAbove ? "text-amber-600" : "text-emerald-600"
+                        isAbove
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-emerald-600 dark:text-emerald-400"
                       }`}
                     >
                       {isAbove ? "Above recommended" : "On track"}
                     </span>
                   </div>
                   {expandedExplanation === name && (
-                    <p className="text-xs text-slate-600 mt-2 p-2 bg-slate-50 rounded-md animate-fade-in">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 p-2 bg-slate-50 dark:bg-slate-800 rounded-md animate-fade-in">
                       {explanation}
                     </p>
                   )}
@@ -808,13 +843,15 @@ const Summary: React.FC<{
             })}
             {deletedCategories.length > 0 && (
               <div className="pt-2">
-                <p className="text-sm font-semibold">Removed categories:</p>
+                <p className="text-sm font-semibold dark:text-slate-100">
+                  Removed categories:
+                </p>
                 <div className="flex flex-wrap gap-2 mt-1">
                   {deletedCategories.map((cat) => (
                     <button
                       key={cat}
                       onClick={() => restoreDeletedCategories(cat)}
-                      className="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded-full hover:bg-slate-300"
+                      className="text-xs bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-full hover:bg-slate-300 dark:hover:bg-slate-700"
                     >
                       Restore {cat}
                     </button>
@@ -824,31 +861,35 @@ const Summary: React.FC<{
             )}
           </div>
         </div>
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h3 className="text-xl font-bold mb-2">Empowered Savings Plan</h3>
-          <p className="text-sm text-slate-600 mb-4">
+        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+          <h3 className="text-xl font-bold dark:text-slate-100 mb-2">
+            Empowered Savings Plan
+          </h3>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
             Small, doable actions you can take to save more.
           </p>
           <ul className="space-y-2">
             {validatedReport.recommendations[savingsMode].map((rec, index) => (
               <li
                 key={index}
-                className="flex items-start gap-3 p-3 bg-emerald-50 rounded-lg"
+                className="flex items-start gap-3 p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg"
               >
                 <CheckIcon className="w-5 h-5 text-emerald-500 mt-1 flex-shrink-0" />
-                <span className="text-slate-700">{rec}</span>
+                <span className="text-slate-700 dark:text-slate-200">
+                  {rec}
+                </span>
               </li>
             ))}
           </ul>
         </div>
       </div>
       <div className="text-center pt-4">
-        <p className="text-slate-600 mb-2">
+        <p className="text-slate-600 dark:text-slate-400 mb-2">
           {promptText || "Ready to go deeper?"}
         </p>
         <button
           onClick={onReset}
-          className="bg-slate-700 text-white font-bold py-3 px-8 rounded-full hover:bg-slate-800 transition-colors"
+          className="bg-slate-700 dark:bg-slate-600 text-white font-bold py-3 px-8 rounded-full hover:bg-slate-800 dark:hover:bg-slate-500 transition-colors"
         >
           {resetButtonText || "Add More Statements"}
         </button>

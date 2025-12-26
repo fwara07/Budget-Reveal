@@ -28,10 +28,10 @@ const Demo: React.FC<{
   switch (demoMode) {
     case "idle":
       return (
-        <div className="text-center">
+        <div className="text-center text-slate-800 dark:text-slate-100">
           <button
             onClick={handleStartDemo}
-            className="bg-white text-slate-700 font-bold py-3 px-8 rounded-full hover:bg-slate-100 transition-colors border border-slate-300 shadow-sm"
+            className="bg-white text-slate-700 font-bold py-3 px-8 rounded-full hover:bg-slate-100 transition-colors border border-slate-300 shadow-sm dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-700"
           >
             Start Interactive Demo
           </button>

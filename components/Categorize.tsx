@@ -18,6 +18,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { GroupedTransactions, RegularityType, Transaction } from "@/types";
 import { CheckIcon, FireIcon, PizzaIcon } from "@/components/MyIcons";
 import EditModal from "@/components/EditModal";
+import TransactionsModal from "@/components/TransactionsModal";
 import NoticedReport from "./NoticedReport";
 
 const Categorize: React.FC<{
@@ -51,6 +52,11 @@ const Categorize: React.FC<{
   const [groupToEditCategory, setGroupToEditCategory] =
     useState<GroupedTransactions | null>(null);
   const [customCategories, setCustomCategories] = useState<string[]>([]);
+  const [remainingTotal, setRemainingTotal] = useState<number>(0);
+  const [expandedMerchant, setExpandedMerchant] = useState<string | null>(null);
+  const [transactionsModalOpen, setTransactionsModalOpen] = useState(false);
+  const [selectedGroupForModal, setSelectedGroupForModal] =
+    useState<GroupedTransactions | null>(null);
 
   //refs
   // card that holds a group/transaction
@@ -62,6 +68,17 @@ const Categorize: React.FC<{
   // is the first time and with 0 we cannot do that
   // since a group length could be 0
   const initialGroupCount = useRef<number | null>(null);
+
+  // Initialize remaining total on component mount or when extractionsToReview changes
+  useEffect(() => {
+    if (extractionsToReview && extractionsToReview.length > 0) {
+      const total = extractionsToReview.reduce(
+        (sum, t) => sum + (t.amount || 0),
+        0
+      );
+      setRemainingTotal(total);
+    }
+  }, [extractionsToReview]);
 
   // get all the categories that the ai suggested plus any custom ones
   // from the user
@@ -81,6 +98,8 @@ const Categorize: React.FC<{
    * @returns nothing, just capture the pointer for future events
    */
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    // Ignore if clicking on a button
+    if ((event.target as HTMLElement).tagName === "BUTTON") return;
     // make sure the ref has a card
     if (!cardRef.current) return;
     // we are initiating the drag
@@ -217,6 +236,12 @@ const Categorize: React.FC<{
     group: GroupedTransactions,
     type: RegularityType
   ) => {
+    // Calculate the amount to subtract (sum of amounts in this group)
+    const amountToSubtract =
+      extractionsToReview
+        ?.filter((t) => group.originalIds.includes(t.id))
+        .reduce((sum, t) => sum + (t.amount || 0), 0) || 0;
+
     if (setCategorized && extractionsToReview) {
       setCategorized(
         extractionsToReview.map((transaction) => {
@@ -238,6 +263,9 @@ const Categorize: React.FC<{
         })
       );
     }
+
+    // Update remaining total
+    setRemainingTotal((prev) => Math.max(0, prev - amountToSubtract));
 
     // move and rotate the card based on the type
     let transform;
@@ -532,15 +560,23 @@ const Categorize: React.FC<{
   );
 
   return (
-    <div className="w-full max-w-md mx-auto flex flex-col items-center p-4">
+    <div className="w-full max-w-md mx-auto flex flex-col items-center p-4 text-slate-800 dark:text-slate-100">
       {report && Object.values(report).length > 0 && <NoticedReport />}
-      <h2 className="text-2xl font-bold text-center mb-1">
+      <div className="w-full text-center mb-4 p-4 bg-slate-100 dark:bg-slate-800 rounded-lg">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Total Remaining
+        </p>
+        <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+          ${remainingTotal.toFixed(2)}
+        </p>
+      </div>
+      <h2 className="text-2xl font-bold text-center mb-1 text-slate-900 dark:text-slate-100">
         Review Your Spending
       </h2>
-      <p className="text-slate-600 text-center mb-4">
+      <p className="text-slate-600 dark:text-slate-300 text-center mb-4">
         Swipe to categorize transaction groups.
       </p>
-      <div className="w-full h-4 bg-slate-200 rounded-full mb-6 overflow-hidden">
+      <div className="w-full h-4 bg-slate-200 dark:bg-slate-700 rounded-full mb-6 overflow-hidden">
         <div
           className="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out"
           style={{ width: `${progressPercentage}%` }}
@@ -548,22 +584,22 @@ const Categorize: React.FC<{
       </div>
 
       <div className="relative w-full h-64 flex justify-center items-center mb-6">
-        <div className="absolute inset-0 flex justify-center items-center text-white font-bold text-3xl uppercase tracking-wider select-none">
+        <div className="absolute inset-0 flex justify-center items-center text-white dark:text-slate-100 font-bold max-md:text-xl text-3xl uppercase tracking-wider select-none">
           <div
             style={{ opacity: swipeState.x > 0 ? swipeState.opacityX : 0 }}
-            className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 to-emerald-500 rounded-2xl flex justify-end items-center pr-8 transition-opacity"
+            className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 to-emerald-500 dark:from-emerald-600/0 dark:to-emerald-600 rounded-2xl flex justify-end items-center pr-8 transition-opacity"
           >
             Keep
           </div>
           <div
             style={{ opacity: swipeState.x < 0 ? swipeState.opacityX : 0 }}
-            className="absolute inset-0 bg-gradient-to-l from-red-500/0 to-red-500 rounded-2xl flex justify-start items-center pl-8 transition-opacity"
+            className="absolute inset-0 bg-gradient-to-l from-red-500/0 to-red-500 dark:from-red-600/0 dark:to-red-600 rounded-2xl flex justify-start items-center pl-8 transition-opacity"
           >
             Reduce / Eliminate
           </div>
           <div
             style={{ opacity: swipeState.y > 0 ? swipeState.opacityY : 0 }}
-            className="absolute inset-0 bg-gradient-to-b from-amber-500/0 to-amber-500 rounded-2xl flex justify-center items-end pb-8 transition-opacity"
+            className="absolute inset-0 bg-gradient-to-b from-amber-500/0 to-amber-500 dark:from-amber-600/0 dark:to-amber-600 rounded-2xl flex justify-center items-end pb-8 transition-opacity"
           >
             Treat
           </div>
@@ -594,7 +630,7 @@ const Categorize: React.FC<{
                 onDoubleClick={
                   isTopCard ? handleEditCategoryDoubleClick : undefined
                 }
-                className="absolute w-11/12 h-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 flex flex-col justify-between cursor-grab touch-none"
+                className="absolute w-11/12 h-full bg-white rounded-2xl shadow-lg border border-slate-200 p-6 flex flex-col justify-between cursor-grab touch-none dark:bg-slate-900 dark:border-slate-700"
                 style={
                   isTopCard
                     ? cardStyle
@@ -607,34 +643,48 @@ const Categorize: React.FC<{
                 }
               >
                 <div>
-                  <div className="flex justify-between items-start">
+                  <div className="flex max-md:flex-col justify-between items-start">
                     <div className="max-w-[70%]">
-                      <p className="text-2xl font-bold truncate">
+                      <p className="max-md:text-xl text-2xl font-bold truncate text-slate-900 dark:text-slate-100">
                         {group.merchant}
                       </p>
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
                         {group.count} transaction{group.count > 1 ? "s" : ""}
                       </p>
                     </div>
-                    <p className="text-3xl font-extrabold text-slate-800">
+                    <p className="text-3xl font-extrabold text-slate-800 dark:text-slate-100">
                       ${group.totalAmount.toFixed(2)}
                     </p>
                   </div>
-                  <p className="text-sm text-slate-600 mt-2">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
                     AI Category:{" "}
-                    <span className="font-semibold bg-slate-100 px-2 py-1 rounded">
+                    <span className="font-semibold bg-slate-100 px-2 py-1 rounded dark:bg-slate-800 dark:text-slate-100">
                       {group.category}
                     </span>
                   </p>
-                  <p className="text-sm text-slate-500 mt-1">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                     AI Verdict:{" "}
                     <span className="font-semibold">
                       {getAiVerdictForRecurringOrOneTime(firstTransaction)}
                     </span>
                   </p>
+                  {/* Expand/Collapse Button */}
+                  {group.count > 1 && isTopCard && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setSelectedGroupForModal(group);
+                        setTransactionsModalOpen(true);
+                      }}
+                      className="mt-3 text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 font-semibold pointer-events-auto"
+                    >
+                      Show {group.count} Transactions
+                    </button>
+                  )}
                 </div>
                 <div className="text-center">
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-400 dark:text-slate-500">
                     Double tap to set your own category
                   </p>
                 </div>
@@ -647,7 +697,7 @@ const Categorize: React.FC<{
           onClick={() => handleKeepCutOrTreat(currentGroup, "cut")}
           className="flex flex-col items-center text-red-500 hover:text-red-700 transition-colors"
         >
-          <div className="w-16 h-16 rounded-full border-2 border-red-300 bg-red-50 flex justify-center items-center">
+          <div className="w-16 h-16 rounded-full border-2 border-red-300 bg-red-50 flex justify-center items-center dark:border-red-700 dark:bg-red-900/30">
             <FireIcon className="w-8 h-8" />
           </div>
           <span className="font-bold mt-2">Reduce</span>
@@ -656,7 +706,7 @@ const Categorize: React.FC<{
           onClick={() => handleKeepCutOrTreat(currentGroup, "treat")}
           className="flex flex-col items-center text-amber-500 hover:text-amber-700 transition-colors"
         >
-          <div className="w-16 h-16 rounded-full border-2 border-amber-300 bg-amber-50 flex justify-center items-center">
+          <div className="w-16 h-16 rounded-full border-2 border-amber-300 bg-amber-50 flex justify-center items-center dark:border-amber-700 dark:bg-amber-900/30">
             <PizzaIcon className="w-8 h-8" />
           </div>
           <span className="font-bold mt-2">Treat</span>
@@ -665,14 +715,14 @@ const Categorize: React.FC<{
           onClick={() => handleKeepCutOrTreat(currentGroup, "keep")}
           className="flex flex-col items-center text-emerald-500 hover:text-emerald-700 transition-colors"
         >
-          <div className="w-16 h-16 rounded-full border-2 border-emerald-300 bg-emerald-50 flex justify-center items-center">
+          <div className="w-16 h-16 rounded-full border-2 border-emerald-300 bg-emerald-50 flex justify-center items-center dark:border-emerald-700 dark:bg-emerald-900/30">
             <CheckIcon className="w-8 h-8" />
           </div>
           <span className="font-bold mt-2">Keep</span>
         </button>
       </div>
 
-      <div className="text-xs text-slate-500 mt-6 text-center max-w-sm">
+      <div className="text-xs text-slate-500 dark:text-slate-400 mt-6 text-center max-w-sm">
         <p>
           <span className="font-bold">Keep:</span> Regular / Essential expenses.
         </p>
@@ -691,6 +741,21 @@ const Categorize: React.FC<{
           allCategories={allCategories}
           onSave={handleEditCategorySave}
           onClose={closeEditModal}
+        />
+      )}
+      {selectedGroupForModal && (
+        <TransactionsModal
+          transactions={
+            extractionsToReview?.filter((t) =>
+              selectedGroupForModal.originalIds.includes(t.id)
+            ) || []
+          }
+          merchant={selectedGroupForModal.merchant}
+          isOpen={transactionsModalOpen}
+          onClose={() => {
+            setTransactionsModalOpen(false);
+            setSelectedGroupForModal(null);
+          }}
         />
       )}
     </div>
