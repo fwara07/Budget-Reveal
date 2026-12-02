@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BudgetReveal
 
-## Getting Started
+**Upload a bank statement. See where your money actually went.**
 
-First, run the development server:
+👉 Live: [budgetreveal.com](https://budgetreveal.com)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+
+Most people never read their bank statements because they're long, dense PDFs. BudgetReveal turns one into something you can act on in under a minute:
+
+1. **Upload** one or more statements (PDF or CSV).
+2. **Extract**: Google Gemini reads the file and pulls out every real purchase, fee, and ATM withdrawal. Balance lines, transfers between your own accounts, and refunds are filtered out.
+3. **Categorize**: each transaction gets a category (Groceries, Subscriptions, Utilities…) plus flags for *recurring* and *one-time* spending. You can edit any of them.
+4. **Report**: a summary page with charts and a plain-English breakdown of your spending habits, recurring costs, and what stood out.
+
+There's also a demo mode with sample data, so you can try it without uploading anything personal.
+
+## Who it's for
+
+Students and young adults who want a budget but won't fill in a spreadsheet by hand. The value is speed: the tedious part (typing transactions into categories) is done for you, and you only have to review it.
+
+## Why I built it
+
+I built BudgetReveal in late 2025 as an independent project to work with multimodal AI on messy real-world documents. Bank statements are a good test: every bank formats them differently, and the model has to tell spending apart from balances, payments, and transfers. Most of the work went into the extraction prompt and a structured JSON response schema so the output is reliable enough to build a UI on.
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| AI | Google Gemini 2.5 Flash via `@google/genai`, structured JSON output |
+| UI | Tailwind CSS, Recharts, light/dark theme |
+| Data | Prisma |
+| Hosting | Vercel |
+
+## Project structure
+
+```
+app/
+  api/extract/   POST: statement files → transactions
+  api/report/    POST: transactions → written analysis
+  categorize/    review and edit categories
+  summary/       charts and report
+components/      upload, modals, filters, report views
+lib/ai/          Gemini calls and response schemas
+lib/constants/   prompts, demo data, UI copy
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+git clone https://github.com/fwara07/Budget-Reveal.git
+cd Budget-Reveal
+npm install
+echo "NEXT_PUBLIC_GEMINI_API_KEY=your-key-here" > .env.local
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then open http://localhost:3000.
 
-## Learn More
+## What I'd do next
 
-To learn more about Next.js, take a look at the following resources:
+- Move the Gemini key to a server-only variable (no `NEXT_PUBLIC_` prefix).
+- Month-over-month comparisons across several statements.
+- Export the categorized transactions to CSV.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Author
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Fanuel Wara · [Portfolio](https://fwara07.github.io/Fanuel-Portfolio/) · [GitHub](https://github.com/fwara07)
